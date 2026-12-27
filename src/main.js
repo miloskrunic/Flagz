@@ -1,7 +1,8 @@
 import { countries } from './data/countries.js';
 import { findExactCountry, normalizeAnswer, suggestCountries } from './lib/answers.js';
-import { createGame, submitAnswer, skipFlag, nextFlag, tickGame, finishGame } from './lib/game.js';
+import { createGame, submitAnswer, skipFlag, nextFlag, previousFlag, tickGame, finishGame } from './lib/game.js';
 import { renderResultGroups } from './lib/results.js';
+import { installGameViewport } from './lib/viewport.js';
 
 const $ = (selector) => document.querySelector(selector);
 const byCode = new Map(countries.map((country) => [country.code, country]));
@@ -21,6 +22,11 @@ let lastDialogTrigger = null;
 let lastRenderedIndex = null;
 let suggestionDelay = null;
 let suggestionQuery = '';
+const draftAnswers = new Map();
+
+function focusAnswer() {
+  input.focus({ preventScroll: document.body.hasAttribute('data-compact-game') });
+}
 
 function applyTheme(theme, persist = false) {
   const dark = theme === 'dark';
@@ -75,6 +81,8 @@ function shuffle(deck) {
 
 function startRound(deck = countries, overrides = {}) {
   closeSuggestions();
+  setRoundNotice('');
+  draftAnswers.clear();
   game = createGame(shuffle(deck), { ...readSettings(), ...overrides });
   lastRenderedIndex = null;
   input.value = '';
@@ -90,7 +98,7 @@ function startRound(deck = countries, overrides = {}) {
   updateSettings();
   renderGame();
   window.scrollTo({ top: 0, behavior: 'instant' });
-  input.focus();
+  focusAnswer();
 }
 
 function renderLives() {
@@ -120,18 +128,25 @@ function renderStats() {
   $('#round-timer').setAttribute('aria-label', `Time left: ${formatTime(game?.remainingSeconds ?? settings.durationSeconds)}`);
   $('#active-score').hidden = !game;
   $('#active-score').textContent = `${game?.score || 0} correct`;
+  const deferredCount = game?.deferredCodes.length || 0;
+  $('#deferred-count').hidden = deferredCount === 0;
+  $('#deferred-count').textContent = `${deferredCount} saved`;
+  $('#deferred-count').title = 'Skipped flags return at the end of this round.';
+  $('#deferred-count').setAttribute('aria-label', `${deferredCount} flags saved for later`);
   $('#deck-count').textContent = total;
   if (!game) renderLives();
 }
 
 function renderGame() {
   renderStats();
+  document.body.dataset.answerState = game.phase;
   if (game.phase === 'finished') {
     showResults();
     return;
   }
   const current = game.deck[game.index];
   const showingAnswer = game.phase === 'feedback';
+  const hasForwardHistory = game.historyIndex < game.history.length - 1;
   $('#flag-counter').textContent = `Flag ${game.index + 1} of ${game.deck.length}`;
   progress.setAttribute('aria-valuemax', game.deck.length);
   progress.setAttribute('aria-valuenow', game.results.length);
@@ -139,10 +154,13 @@ function renderGame() {
   input.disabled = showingAnswer;
   input.placeholder = 'Type the country name…';
   $('#guess-button').disabled = showingAnswer;
-  $('#skip-button').disabled = showingAnswer;
+  $('#previous-button').disabled = game.historyIndex <= 0;
+  $('#forward-button').hidden = !hasForwardHistory || showingAnswer;
+  $('#skip-button').disabled = showingAnswer || game.pendingQueue.length <= 1;
+  $('#skip-button').title = game.pendingQueue.length <= 1 ? 'This is the last unanswered flag. Answer it or give up.' : 'Save this flag for the end without losing a life.';
   $('#next-row').hidden = !showingAnswer;
   $('#question-title').textContent = showingAnswer ? current.name : 'Whose flag is this?';
-  $('#next-button').innerHTML = `${game.index + 1 === game.deck.length ? 'See results' : 'Next flag'} <kbd>↵</kbd>`;
+  $('#next-button').innerHTML = `${hasForwardHistory ? 'Forward' : game.pendingQueue.length ? 'Next flag' : 'See results'} <kbd>↵</kbd>`;
   if (lastRenderedIndex !== game.index) {
     flagImage.src = flagUrl(current.code);
     flagImage.alt = 'A mystery national flag. Identify the country.';
@@ -156,6 +174,31 @@ function renderGame() {
   if (showingAnswer) flagImage.alt = `Flag of ${current.name}`;
   renderLives();
   renderFeedback();
+}
+
+function setRoundNotice(message) {
+  $('#round-notice').textContent = message;
+  $('#round-notice').hidden = !message;
+}
+
+function saveAnswerDraft() {
+  if (game?.phase === 'playing') draftAnswers.set(game.deck[game.index].code, input.value);
+}
+
+function restoreAnswerDraft() {
+  input.value = game?.phase === 'playing' ? (draftAnswers.get(game.deck[game.index].code) || '') : '';
+}
+
+function navigateHistory(direction) {
+  if (!game || game.phase === 'finished') return;
+  saveAnswerDraft();
+  closeSuggestions();
+  setRoundNotice('');
+  game = direction === 'previous' ? previousFlag(game) : nextFlag(game);
+  restoreAnswerDraft();
+  renderGame();
+  if (game.phase === 'playing') focusAnswer();
+  else if (game.phase === 'feedback') $('#next-button').focus();
 }
 
 function renderFeedback() {
@@ -185,26 +228,28 @@ function confirmGuess(event) {
   if (game.phase === 'finished') { closeSuggestions(); renderGame(); return; }
   if (activeSuggestion >= 0 && !suggestionsBox.hidden) { selectSuggestion(activeSuggestion); return; }
   const typed = input.value.trim();
-  if (!typed) { input.focus(); return; }
+  if (!typed) { focusAnswer(); return; }
   const country = findExactCountry(typed, countries);
   if (!country) {
-    input.focus({ preventScroll: true });
+    focusAnswer();
     updateSuggestions();
     feedback.className = 'feedback';
     feedback.textContent = suggestions.length ? 'Choose a suggested spelling, then confirm your guess. No life used yet.' : 'We couldn’t find that country. Try another spelling or a common alternate name. No life used.';
     return;
   }
   closeSuggestions();
+  setRoundNotice('');
+  draftAnswers.delete(game.deck[game.index].code);
   game = submitAnswer(game, country.code);
   if (game.feedback?.kind === 'correct') {
     $('#answer-announcement').textContent = `${country.name}, correct.`;
     game = nextFlag(game);
-    input.value = '';
+    restoreAnswerDraft();
   } else if (game.phase === 'playing') input.value = '';
   else input.value = country.name;
   renderGame();
   if (game.phase === 'feedback') $('#next-button').focus({ preventScroll: true });
-  else if (game.phase === 'playing') input.focus();
+  else if (game.phase === 'playing') focusAnswer();
 }
 
 function closeSuggestions() {
@@ -234,7 +279,7 @@ function selectSuggestion(index) {
   if (!suggestion) return;
   input.value = suggestion.country.name;
   closeSuggestions();
-  input.focus({ preventScroll: true });
+  focusAnswer();
   feedback.className = 'feedback';
   feedback.innerHTML = `<strong>${escape(suggestion.country.name)}</strong> selected. Press Enter or Guess to confirm.`;
 }
@@ -256,6 +301,7 @@ function renderNames() {
 
 function showResults() {
   closeSuggestions();
+  setRoundNotice('');
   document.querySelectorAll('dialog[open]').forEach((dialog) => dialog.close());
   $('#play-area').hidden = true;
   $('#results-area').hidden = false;
@@ -295,6 +341,8 @@ function showResults() {
 
 function showSetup() {
   closeSuggestions();
+  setRoundNotice('');
+  draftAnswers.clear();
   game = null;
   lastRenderedIndex = null;
   document.body.dataset.screen = 'setup';
@@ -318,6 +366,8 @@ function showSetup() {
   input.placeholder = 'Choose your rules, then let’s play';
   $('#guess-button').disabled = true;
   $('#skip-button').disabled = true;
+  $('#previous-button').disabled = true;
+  $('#forward-button').hidden = true;
   $('#question-title').textContent = 'Whose flag is this?';
   $('#next-row').hidden = true;
   feedback.textContent = '';
@@ -337,25 +387,28 @@ settingsForm.addEventListener('submit', (event) => {
 $('#confirm-restart').addEventListener('click', () => { $('#restart-dialog').close(); startRound(); });
 $('#skip-button').addEventListener('click', () => {
   if (!game) return;
+  saveAnswerDraft();
   closeSuggestions();
+  const previousHistoryLength = game.history.length;
+  const previousHistoryIndex = game.historyIndex;
   game = skipFlag(game);
-  input.value = '';
+  restoreAnswerDraft();
   renderGame();
-  if (game.phase === 'feedback') $('#next-button').focus({ preventScroll: true });
+  if (game.phase === 'playing') {
+    if (game.history.length !== previousHistoryLength || game.historyIndex !== previousHistoryIndex) setRoundNotice('Flag saved for later. It will return at the end of the round.');
+    focusAnswer();
+  }
 });
-$('#next-button').addEventListener('click', () => {
-  if (!game) return;
-  game = nextFlag(game);
-  input.value = '';
-  renderGame();
-  if (game.phase === 'playing') input.focus();
-});
+$('#previous-button').addEventListener('click', () => navigateHistory('previous'));
+$('#forward-button').addEventListener('click', () => navigateHistory('forward'));
+$('#next-button').addEventListener('click', () => navigateHistory('forward'));
 $('#end-button').addEventListener('click', () => {
   if (!game) return;
   game = finishGame(tickGame(game));
   renderGame();
 });
 input.addEventListener('input', () => {
+  saveAnswerDraft();
   clearTimeout(suggestionDelay);
   input.removeAttribute('aria-activedescendant');
   activeSuggestion = -1;
@@ -426,6 +479,7 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (ev
   if (!['light', 'dark'].includes(saved)) applyTheme(event.matches ? 'dark' : 'light');
 });
 
+installGameViewport();
 applyTheme(document.documentElement.dataset.theme);
 restoreSettings();
 updateSettings();

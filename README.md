@@ -9,11 +9,14 @@ A focused flag game: one large flag, one country name, and rules you choose.
 - Tab fills the first spelling suggestion; Enter confirms. Correct answers advance automatically.
 - English and Serbian names, including common alternate and former names.
 - A focused game screen with only the flag, lives, answer field, and round controls.
+- Skip saves an unanswered flag for the end of the round. Previous and Forward revisit flags without resetting lives or attempts.
 - Give up at any time: see every missed or unanswered flag first, with red country names, followed by all correctly answered flags.
 - Light and dark themes, with your choice remembered on this browser.
 - A results recap and a way to practise missed flags again.
 
 The site is static HTML, CSS, and JavaScript. Node.js 22 or later runs the local tools and tests. There are no npm dependencies, accounts, API keys, or backend services.
+
+On short touch screens, the game adapts to the browser's visual viewport so the complete flag and answer field fit above the keyboard. Spelling suggestions use an inline row in that layout. Android Chrome is asked to resize its content for the keyboard; browsers that resize only the visual viewport use its measured height and offset. Browser address bars and keyboard/autofill toolbars remain browser-controlled; `autocomplete="off"` requests no stored-data autofill for the answer field.
 
 ## Run locally
 
@@ -34,7 +37,9 @@ The production site is written to `dist/`; the preview normally uses port `4173`
 
 ## Game rules and accepted names
 
-A confirmed wrong country costs one life. Lives reset for each flag. Repeating the same wrong answer does not cost another life. Skipping reveals the answer and counts as a miss. The timer covers the whole round and continues during feedback and when the tab is in the background.
+A confirmed wrong country costs one life. Lives are tracked separately for each flag. Repeating the same wrong answer does not cost another life. Skip moves an unanswered flag to the end without revealing its name or costing a life. Previous and Forward let you navigate visited flags; earlier guesses, remaining lives, and typed drafts are preserved. Resolved flags can be reviewed, and cannot be scored again. The timer covers the whole round and continues during feedback, navigation, and when the tab is in the background.
+
+Skipped flags return after the other pending flags. The last unanswered flag cannot be skipped: answer it or use Give up. If you end the round before returning to saved flags, they appear among the missed flags in the results.
 
 Correct answers immediately move to the next flag and keep focus in the answer field. Tab fills the first country suggestion without submitting a guess or spending a life. Shift+Tab and Tab without a suggestion retain normal keyboard navigation. Give up ends the round and includes unanswered flags in the review; missed flags appear before the correct ones. Use **Change rules** after a round to return to setup.
 

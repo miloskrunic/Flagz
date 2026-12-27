@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
     <meta name="theme-color" content="#f6f7fb" />
     <meta name="description" content="Guess 197 world flags, one at a time. Helpful spelling suggestions, lives per flag, and timed or relaxed practice rounds." />
     <title>Flagz — One flag at a time.</title>
@@ -43,7 +43,7 @@
         <section class="game-card" id="game" aria-label="Flag guessing game" tabindex="-1">
           <div class="game-topline">
             <span class="pill" id="round-badge"><span aria-hidden="true">✦</span> WORLD FLAGS</span>
-            <div class="live-round-info"><span id="flag-counter">Ready when you are</span><span id="active-score" hidden></span><span id="round-timer" hidden></span></div>
+            <div class="live-round-info"><span id="flag-counter">Ready when you are</span><span id="active-score" hidden></span><span id="deferred-count" hidden></span><span id="round-timer" hidden></span></div>
             <button type="button" id="end-button" class="button-text end-button" hidden>Give up</button>
           </div>
           <div class="progress-track" role="progressbar" aria-label="Round progress" aria-valuemin="0" aria-valuemax="197" aria-valuenow="0"><div id="progress-fill"></div></div>
@@ -53,10 +53,15 @@
             <div class="question-row"><h2 id="question-title">Whose flag is this?</h2><span id="lives-display" class="lives-display" aria-label="3 attempts per flag"></span></div>
             <form id="answer-form" autocomplete="off">
               <label class="sr-only" for="country-input">Country name</label>
-              <div class="answer-field"><span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.7" cy="10.7" r="6.7"/><path d="m16 16 4.5 4.5"/></svg></span><input id="country-input" type="text" placeholder="Choose your rules, then let’s play" disabled spellcheck="false" autocapitalize="off" aria-describedby="answer-hint" aria-controls="suggestions" aria-expanded="false" role="combobox" aria-autocomplete="list" maxlength="100" /><button id="guess-button" class="button-primary guess-button" type="submit" disabled>Guess <kbd>↵</kbd></button></div>
+              <div class="answer-field"><span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.7" cy="10.7" r="6.7"/><path d="m16 16 4.5 4.5"/></svg></span><input id="country-input" name="flag-answer" type="text" inputmode="text" enterkeyhint="go" autocomplete="off" autocorrect="off" placeholder="Choose your rules, then let’s play" disabled spellcheck="false" autocapitalize="off" aria-describedby="answer-hint" aria-controls="suggestions" aria-expanded="false" role="combobox" aria-autocomplete="list" maxlength="100" /><button id="guess-button" class="button-primary guess-button" type="submit" disabled>Guess <kbd>↵</kbd></button></div>
               <div id="suggestions" class="suggestions" role="listbox" aria-label="Suggested country names" hidden></div>
             </form>
-            <div class="answer-meta"><p id="answer-hint"><span class="spark-icon" aria-hidden="true">✧</span> <kbd>Tab</kbd> fills the first suggestion · <kbd>Enter</kbd> guesses</p><button id="skip-button" class="button-text" type="button" disabled>Skip flag <span aria-hidden="true">»</span></button></div>
+            <div class="answer-meta"><p id="answer-hint"><span class="spark-icon" aria-hidden="true">✧</span> <kbd>Tab</kbd> fills the first suggestion · <kbd>Enter</kbd> guesses</p></div>
+            <nav class="flag-navigation" aria-label="Flag navigation">
+              <div class="history-buttons"><button id="previous-button" class="button-text" type="button" disabled>Previous</button><button id="forward-button" class="button-text" type="button" hidden>Forward</button></div>
+              <button id="skip-button" class="button-text" type="button" disabled>Skip for later</button>
+            </nav>
+            <p id="round-notice" class="round-notice" role="status" hidden></p>
             <p id="answer-announcement" class="sr-only" aria-live="polite" aria-atomic="true"></p>
             <div id="feedback" class="feedback" aria-live="polite" aria-atomic="true"></div>
             <div id="next-row" class="next-row" hidden><button id="next-button" type="button" class="button-primary">Next flag <kbd>↵</kbd></button></div>
@@ -87,7 +92,7 @@
 
     <footer class="site-footer"><span>Made for the “wait, I know this one” feeling.</span><button type="button" id="names-button" class="button-text">Accepted names & aliases</button></footer>
 
-    <dialog id="help-dialog" class="modal" aria-labelledby="help-title"><div class="modal-header"><h2 id="help-title">One flag. Your best guess.</h2><button type="button" class="icon-button" data-close aria-label="Close instructions">×</button></div><div class="modal-body"><ol class="instructions"><li><strong>Set your rules.</strong> Choose practice or a timed round, then how many lives you get for each flag.</li><li><strong>Name the country.</strong> Type an English or Serbian name and press Enter. Correct answers move straight to the next flag. Common alternate names work too.</li><li><strong>Let us help with spelling.</strong> “Kyrgisztan” can suggest “Kyrgyzstan.” Press Tab to fill the first suggestion, or select another. Press Enter to confirm your guess. Suggestions only use what you type.</li><li><strong>Every flag gets fresh lives.</strong> A confirmed wrong country uses one. Repeating the same guess doesn’t. Skipping reveals the answer and counts as a miss. Give up ends the round and shows all missed flags first, then the flags you got right.</li></ol><div class="info-box">The clock covers the whole round and keeps running while you read answers or switch tabs. Practice has no time limit.</div><p class="muted-copy">197 countries: the 193 UN members plus Kosovo, Palestine, Taiwan, and Vatican City. The Afghanistan flag uses the tricolour commonly seen in flag quizzes. Flags have no written country names while guessing.</p></div></dialog>
+    <dialog id="help-dialog" class="modal" aria-labelledby="help-title"><div class="modal-header"><h2 id="help-title">One flag. Your best guess.</h2><button type="button" class="icon-button" data-close aria-label="Close instructions">×</button></div><div class="modal-body"><ol class="instructions"><li><strong>Set your rules.</strong> Choose practice or a timed round, then how many lives you get for each flag.</li><li><strong>Name the country.</strong> Type an English or Serbian name and press Enter. Correct answers move straight to the next flag. Common alternate names work too.</li><li><strong>Let us help with spelling.</strong> “Kyrgisztan” can suggest “Kyrgyzstan.” Press Tab to fill the first suggestion, or select another. Press Enter to confirm your guess. Suggestions only use what you type.</li><li><strong>Every flag gets fresh lives.</strong> A confirmed wrong country uses one. Repeating the same guess doesn’t. Skip saves a flag for the end without revealing its name or using a life. Previous and Forward let you revisit flags with their attempts preserved. Give up ends the round and shows all missed flags first, then the flags you got right.</li></ol><div class="info-box">The clock covers the whole round and keeps running while you read answers or switch tabs. Practice has no time limit.</div><p class="muted-copy">197 countries: the 193 UN members plus Kosovo, Palestine, Taiwan, and Vatican City. The Afghanistan flag uses the tricolour commonly seen in flag quizzes. Flags have no written country names while guessing.</p></div></dialog>
 
     <dialog id="names-dialog" class="modal names-modal" aria-labelledby="names-title"><div class="modal-header"><h2 id="names-title">A country by any other name.</h2><button type="button" class="icon-button" data-close aria-label="Close accepted names">×</button></div><div class="modal-body"><p>English and Serbian names work, with or without accents. Here’s the full list of accepted names. A suggestion is a spelling aid; you still confirm your answer.</p><label class="sr-only" for="names-search">Search accepted names</label><input id="names-search" type="search" class="search-input" placeholder="Search a country or alias…" /><p class="field-note">“Congo” is ambiguous. Use DR Congo or Republic of the Congo.</p><div id="names-list" class="names-list"></div><p class="muted-copy">Country names and aliases are maintained by Flagz. This is an independent game, inspired by Sporcle’s country set.</p></div></dialog>
 

@@ -2266,6 +2266,7 @@ legend {
   --positive-bg: #20352f;
 }
 
+html { background: var(--page-bg); }
 body { background: var(--page-bg); color: var(--text); }
 .header-actions { margin-left: auto; display: flex; align-items: center; gap: 21px; }
 .theme-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 9px; font-size: 12px; }
@@ -2445,4 +2446,334 @@ body[data-screen="results"] .result-section { margin-top: 28px; padding-top: 24p
 @media (max-height: 650px) and (min-width: 761px) {
   body[data-screen="playing"] .flag-stage { height: 220px; }
   body[data-screen="playing"] .flag-shadow img { max-height: 185px; }
+}
+
+/* Deferred flags and history remain small, reachable round controls. */
+.flag-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 27px 9px;
+}
+
+.history-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+.flag-navigation .button-text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 9px 7px;
+  border-radius: 7px;
+  font-size: 14px;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.flag-navigation .button-text:hover:not(:disabled) {
+  color: var(--purple);
+  background: var(--soft-bg);
+}
+
+.flag-navigation .button-text:disabled {
+  opacity: .45;
+}
+
+body[data-screen="playing"] .flag-navigation {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 0 0 5px;
+}
+
+body[data-screen="playing"] .live-round-info {
+  min-width: 0;
+  flex: 1;
+}
+
+body[data-screen="playing"] .end-button {
+  flex: 0 0 auto;
+}
+
+#deferred-count {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.round-notice {
+  margin: 4px 34px 14px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.round-notice:empty {
+  display: none;
+}
+
+/* A keyboard can leave only 250–350 CSS pixels visible. Fit that area, not svh. */
+body[data-screen="playing"][data-compact-game] {
+  overflow: hidden;
+}
+
+body[data-screen="playing"][data-compact-game] .site-header {
+  display: none;
+}
+
+body[data-screen="playing"][data-compact-game] .main-shell {
+  position: fixed;
+  z-index: 10;
+  top: var(--game-viewport-top, 0px);
+  left: var(--game-viewport-left, 0px);
+  width: var(--game-viewport-width, 100%);
+  height: var(--game-viewport-height, 100dvh);
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  padding: 6px max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  display: block;
+  background: var(--page-bg);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+body[data-screen="playing"][data-compact-game] .game-layout,
+body[data-screen="playing"][data-compact-game] .game-card {
+  height: 100%;
+  min-height: 0;
+}
+
+body[data-screen="playing"][data-compact-game] .game-card {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+body[data-screen="playing"][data-compact-game] .game-topline {
+  width: 100%;
+  max-width: none;
+  min-height: 32px;
+  padding: 0 0 2px;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+body[data-screen="playing"][data-compact-game] .live-round-info {
+  gap: 8px;
+  font-size: 11px;
+}
+
+body[data-screen="playing"][data-compact-game] #flag-counter,
+body[data-screen="playing"][data-compact-game] #deferred-count {
+  font-size: 11px;
+}
+
+body[data-screen="playing"][data-compact-game] .end-button {
+  min-height: 32px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+body[data-screen="playing"][data-compact-game] #play-area {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+body[data-screen="playing"][data-compact-game] .flag-stage {
+  height: auto;
+  min-height: 24px;
+  max-height: none;
+  flex: 1 1 auto;
+  padding: 4px 4px 8px;
+}
+
+body[data-screen="playing"][data-compact-game] .flag-shadow {
+  min-height: 0;
+  animation: none;
+}
+
+body[data-screen="playing"][data-compact-game] .flag-shadow img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border: 0;
+}
+
+body[data-screen="playing"][data-compact-game] .question-row {
+  flex: 0 0 auto;
+  padding: 2px 0 4px;
+}
+
+body[data-screen="playing"][data-compact-game] .heart {
+  width: 18px;
+  height: 18px;
+}
+
+body[data-screen="playing"][data-compact-game] #answer-form {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+body[data-screen="playing"][data-compact-game] .answer-field {
+  padding: 3px 5px 3px 10px;
+}
+
+body[data-screen="playing"][data-compact-game] .answer-field input {
+  min-height: 34px;
+  padding: 4px 0;
+  font-size: 16px;
+}
+
+body[data-screen="playing"][data-compact-game] .guess-button {
+  min-height: 36px;
+  min-width: 82px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+body[data-screen="playing"][data-compact-game] .answer-meta,
+body[data-screen="playing"][data-compact-game] #active-score {
+  display: none;
+}
+
+body[data-screen="playing"][data-compact-game] .flag-navigation {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  flex: 0 0 auto;
+  gap: 6px;
+}
+
+body[data-screen="playing"][data-compact-game] .flag-navigation .button-text {
+  font-size: 12px;
+  padding: 6px;
+}
+
+body[data-screen="playing"][data-compact-game] .history-buttons {
+  flex-wrap: nowrap;
+  gap: 0;
+}
+
+body[data-screen="playing"][data-compact-game] .round-notice {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* Inline, horizontally scrollable spelling choices never cover the flag. */
+body[data-screen="playing"][data-compact-game] .suggestions {
+  position: static;
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+  max-height: 44px;
+  padding: 3px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  box-shadow: none;
+  overscroll-behavior: contain;
+}
+
+body[data-screen="playing"][data-compact-game] .suggestion-heading,
+body[data-screen="playing"][data-compact-game] .suggestion kbd {
+  display: none;
+}
+
+body[data-screen="playing"][data-compact-game] .suggestion {
+  flex: 0 0 auto;
+  min-height: 32px;
+  max-width: 240px;
+  padding: 4px 8px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+body[data-screen="playing"][data-compact-game] .suggestion > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body[data-screen="playing"][data-compact-game] .feedback:not(:empty) {
+  flex: 0 0 auto;
+  max-height: 48px;
+  margin: 4px 0 0;
+  padding: 6px 8px;
+  overflow-y: auto;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+body[data-screen="playing"][data-compact-game]:has(#suggestions:not([hidden])) .feedback {
+  display: none;
+}
+
+body[data-screen="playing"][data-compact-game] .next-row {
+  flex: 0 0 auto;
+  margin: 5px 0 0;
+}
+
+body[data-screen="playing"][data-compact-game] .next-row .button-primary {
+  min-height: 40px;
+  padding: 9px 14px;
+}
+
+body[data-screen="playing"][data-compact-game][data-answer-state="feedback"] #answer-form,
+body[data-screen="playing"][data-compact-game][data-answer-state="feedback"] .question-row {
+  display: none;
+}
+
+body[data-screen="playing"] .round-notice {
+  max-width: 600px;
+  margin: 4px auto 14px;
+}
+
+@media (max-width: 760px) {
+  .flag-navigation {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .round-notice {
+    margin-left: 23px;
+    margin-right: 23px;
+  }
+}
+
+@media (max-width: 420px) {
+  .flag-navigation {
+    padding-left: 12px;
+    padding-right: 12px;
+    gap: 8px;
+  }
+
+  .flag-navigation .button-text {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
+  .round-notice {
+    margin-left: 19px;
+    margin-right: 19px;
+  }
 }
