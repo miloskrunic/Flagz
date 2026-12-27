@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f7fb" />
+    <meta name="description" content="Guess 197 world flags, one at a time. Helpful spelling suggestions, lives per flag, and timed or relaxed practice rounds." />
+    <title>Flagz — One flag at a time.</title>
+    <script>
+      (() => {
+        let saved;
+        try { saved = localStorage.getItem('flagz-theme'); } catch {}
+        const theme = ['light', 'dark'].includes(saved)
+          ? saved
+          : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      })();
+    </script>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="./fonts/manrope.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="stylesheet" href="./src/styles.css" />
+    <script type="module" src="./src/main.js"></script>
+  </head>
+  <body data-screen="setup">
+    <a class="skip-link" href="#game">Skip to game</a>
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="Flagz home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M7 23V5m1 1c5-4 8 4 14 0v12c-6 4-9-4-14 0" /></svg></span>flagz<span class="brand-period">.</span></a>
+      <span class="header-note">Small flags. Big world.</span>
+      <div class="header-actions">
+        <button class="button-quiet theme-toggle" id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false"><span class="theme-icon" aria-hidden="true"></span><span class="theme-label">Dark mode</span></button>
+        <button class="button-quiet help-button" id="help-button" type="button"><span class="help-icon" aria-hidden="true">?</span> How to play</button>
+      </div>
+    </header>
+
+    <main class="main-shell">
+      <section class="page-heading" aria-labelledby="page-title">
+        <div><div class="eyebrow"><span class="tiny-flag" aria-hidden="true"></span> THE WORLD IS YOUR PLAYGROUND</div><h1 id="page-title">One flag at a time<span>.</span></h1><p>A familiar flag. A name on the tip of your tongue. You’ve got this.</p></div>
+        <div class="country-count"><span>197</span><div>countries.<br>How many do you know?</div></div>
+      </section>
+
+      <div class="game-layout">
+        <section class="game-card" id="game" aria-label="Flag guessing game" tabindex="-1">
+          <div class="game-topline">
+            <span class="pill" id="round-badge"><span aria-hidden="true">✦</span> WORLD FLAGS</span>
+            <div class="live-round-info"><span id="flag-counter">Ready when you are</span><span id="active-score" hidden></span><span id="round-timer" hidden></span></div>
+            <button type="button" id="end-button" class="button-text end-button" hidden>Give up</button>
+          </div>
+          <div class="progress-track" role="progressbar" aria-label="Round progress" aria-valuemin="0" aria-valuemax="197" aria-valuenow="0"><div id="progress-fill"></div></div>
+
+          <div id="play-area">
+            <div class="flag-stage" id="flag-stage"><div class="flag-shadow"><img id="flag-image" src="./flags/jp.svg" alt="A mystery national flag. Identify the country." width="450" height="300" fetchpriority="high" /></div><span class="preview-badge" id="preview-badge">A whole world to discover</span></div>
+            <div class="question-row"><h2 id="question-title">Whose flag is this?</h2><span id="lives-display" class="lives-display" aria-label="3 attempts per flag"></span></div>
+            <form id="answer-form" autocomplete="off">
+              <label class="sr-only" for="country-input">Country name</label>
+              <div class="answer-field"><span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.7" cy="10.7" r="6.7"/><path d="m16 16 4.5 4.5"/></svg></span><input id="country-input" type="text" placeholder="Choose your rules, then let’s play" disabled spellcheck="false" autocapitalize="off" aria-describedby="answer-hint" aria-controls="suggestions" aria-expanded="false" role="combobox" aria-autocomplete="list" maxlength="100" /><button id="guess-button" class="button-primary guess-button" type="submit" disabled>Guess <kbd>↵</kbd></button></div>
+              <div id="suggestions" class="suggestions" role="listbox" aria-label="Suggested country names" hidden></div>
+            </form>
+            <div class="answer-meta"><p id="answer-hint"><span class="spark-icon" aria-hidden="true">✧</span> <kbd>Tab</kbd> fills the first suggestion · <kbd>Enter</kbd> guesses</p><button id="skip-button" class="button-text" type="button" disabled>Skip flag <span aria-hidden="true">»</span></button></div>
+            <p id="answer-announcement" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+            <div id="feedback" class="feedback" aria-live="polite" aria-atomic="true"></div>
+            <div id="next-row" class="next-row" hidden><button id="next-button" type="button" class="button-primary">Next flag <kbd>↵</kbd></button></div>
+          </div>
+
+          <section id="results-area" class="results-area" aria-labelledby="results-title" hidden></section>
+
+          <div class="round-stats"><div><span class="stat-icon correct-icon" aria-hidden="true">✓</span><div><span class="stat-label">CORRECT</span><strong id="score-stat">0 <small>/ 197</small></strong></div></div><div><span class="stat-icon" aria-hidden="true">◷</span><div><span class="stat-label" id="time-label">NO RUSH</span><strong id="time-stat">Practice <small>mode</small></strong></div></div><div><span class="stat-icon heart-stat" aria-hidden="true">♡</span><div><span class="stat-label">PER FLAG</span><strong id="lives-stat">3 <small>attempts</small></strong></div></div></div>
+        </section>
+
+        <aside class="settings-card" aria-labelledby="settings-title">
+          <div class="settings-title"><span class="settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg></span><h2 id="settings-title">Your game, your rules.</h2></div>
+          <p class="settings-intro">A little challenge or a little practice. <br>Make yourself at home.</p>
+          <form id="settings-form">
+            <fieldset><legend>Game mode</legend><div class="mode-options"><label class="mode-option"><input type="radio" name="mode" value="practice" checked /><span class="mode-content"><span class="mode-glyph" aria-hidden="true">∞</span><span><strong>Practice</strong><small>Take your time</small></span><span class="radio-dot"></span></span></label><label class="mode-option"><input type="radio" name="mode" value="timed" /><span class="mode-content"><span class="mode-glyph" aria-hidden="true">◷</span><span><strong>Against the clock</strong><small>Make every second count</small></span><span class="radio-dot"></span></span></label></div></fieldset>
+            <fieldset id="duration-field" hidden><legend>Time for the whole round</legend><div class="select-wrap"><select name="duration" id="duration-select" aria-label="Time limit"><option value="300">5 minutes</option><option value="600">10 minutes</option><option value="900" selected>15 minutes</option><option value="1200">20 minutes</option><option value="1800">30 minutes</option></select></div></fieldset>
+            <fieldset><legend>Lives per flag <span class="legend-help" title="Attempts reset for each new flag. A confirmed wrong country uses one life.">ⓘ</span></legend><div class="lives-options" role="group" aria-label="Lives per flag"><label><input type="radio" name="lives" value="1"/><span>1</span></label><label><input type="radio" name="lives" value="2"/><span>2</span></label><label><input type="radio" name="lives" value="3" checked/><span>3</span></label><label><input type="radio" name="lives" value="5"/><span>5</span></label><label><input type="radio" name="lives" value="0"/><span aria-label="Unlimited">∞</span></label></div><p class="field-note" id="lives-note">Three guesses. Then a fresh start.</p></fieldset>
+            <div class="settings-divider"></div>
+            <div class="round-summary"><span>All around the world</span><strong><span id="deck-count">197</span> flags</strong></div>
+            <button type="submit" class="button-primary start-button" id="start-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 11 7-11 7z"/></svg><span>Let’s play</span></button>
+            <p class="settings-footnote" id="settings-footnote">Shuffled flags. A fresh challenge, every time.</p>
+          </form>
+        </aside>
+      </div>
+
+      <div class="features-strip"><div><span class="feature-icon" aria-hidden="true">Aa</span><p><strong>Spelling shouldn’t be the hard part.</strong><span>Helpful suggestions. Familiar country names.</span></p></div><div><span class="feature-icon" aria-hidden="true">♡</span><p><strong>A fresh chance with every flag.</strong><span>You choose the lives. We keep it fair.</span></p></div><div><span class="feature-icon" aria-hidden="true">◎</span><p><strong>Just you and the world.</strong><span>No account. No distractions. Just play.</span></p></div></div>
+    </main>
+
+    <footer class="site-footer"><span>Made for the “wait, I know this one” feeling.</span><button type="button" id="names-button" class="button-text">Accepted names & aliases</button></footer>
+
+    <dialog id="help-dialog" class="modal" aria-labelledby="help-title"><div class="modal-header"><h2 id="help-title">One flag. Your best guess.</h2><button type="button" class="icon-button" data-close aria-label="Close instructions">×</button></div><div class="modal-body"><ol class="instructions"><li><strong>Set your rules.</strong> Choose practice or a timed round, then how many lives you get for each flag.</li><li><strong>Name the country.</strong> Type an English or Serbian name and press Enter. Correct answers move straight to the next flag. Common alternate names work too.</li><li><strong>Let us help with spelling.</strong> “Kyrgisztan” can suggest “Kyrgyzstan.” Press Tab to fill the first suggestion, or select another. Press Enter to confirm your guess. Suggestions only use what you type.</li><li><strong>Every flag gets fresh lives.</strong> A confirmed wrong country uses one. Repeating the same guess doesn’t. Skipping reveals the answer and counts as a miss. Give up ends the round and shows all missed flags first, then the flags you got right.</li></ol><div class="info-box">The clock covers the whole round and keeps running while you read answers or switch tabs. Practice has no time limit.</div><p class="muted-copy">197 countries: the 193 UN members plus Kosovo, Palestine, Taiwan, and Vatican City. The Afghanistan flag uses the tricolour commonly seen in flag quizzes. Flags have no written country names while guessing.</p></div></dialog>
+
+    <dialog id="names-dialog" class="modal names-modal" aria-labelledby="names-title"><div class="modal-header"><h2 id="names-title">A country by any other name.</h2><button type="button" class="icon-button" data-close aria-label="Close accepted names">×</button></div><div class="modal-body"><p>English and Serbian names work, with or without accents. Here’s the full list of accepted names. A suggestion is a spelling aid; you still confirm your answer.</p><label class="sr-only" for="names-search">Search accepted names</label><input id="names-search" type="search" class="search-input" placeholder="Search a country or alias…" /><p class="field-note">“Congo” is ambiguous. Use DR Congo or Republic of the Congo.</p><div id="names-list" class="names-list"></div><p class="muted-copy">Country names and aliases are maintained by Flagz. This is an independent game, inspired by Sporcle’s country set.</p></div></dialog>
+
+    <dialog id="restart-dialog" class="modal compact-modal" aria-labelledby="restart-title"><div class="modal-header"><h2 id="restart-title">Start a fresh round?</h2><button type="button" class="icon-button" data-close aria-label="Keep playing">×</button></div><div class="modal-body"><p>This round will end. Your new settings will apply to the next round.</p><div class="dialog-actions"><button type="button" class="button-secondary" data-close>Keep playing</button><button type="button" class="button-primary" id="confirm-restart">Start new round</button></div></div></dialog>
+    <noscript><div class="noscript-notice">Flagz needs JavaScript to run the game. Please enable it and reload.</div></noscript>
+  </body>
+</html>

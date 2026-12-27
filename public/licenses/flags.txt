@@ -1,0 +1,24 @@
+Flag artwork and country data credits
+
+195 original-ratio SVG flags: hampusborgos/country-flags
+Source: https://github.com/hampusborgos/country-flags
+Pinned source revision: c09927e63705529bbf59ca6684cd9b23225dddad
+The source project identifies its Wikimedia-derived flag images as public domain.
+Source declaration: https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/README.md
+
+Syria and Kyrgyzstan: current original-ratio SVGs from Flagpedia / FlagCDN.
+Downloaded from https://flagcdn.com/sy.svg and https://flagcdn.com/kg.svg on 2026-12-27.
+Public Wikimedia-based download service: https://flagpedia.net/download/api
+
+Flag variant choices:
+- Afghanistan uses the black-red-green tricolor familiar from geography quizzes.
+- Syria uses the green-white-black flag with three red stars.
+- Kyrgyzstan uses the revised straight-ray sun design.
+- Nepal, Switzerland, and Vatican City retain their non-rectangular or square outlines.
+The country set follows the 197-country Sporcle quiz convention; the artwork is independently sourced.
+
+Country names and continents were cross-checked against lipis/flag-icons country.json.
+https://github.com/lipis/flag-icons
+Its MIT license is included in flag-icons-MIT.txt.
+English aliases are curated common, official, and former names; Serbian names include ICU/CLDR region names.
+CLDR/Unicode data terms: https://www.unicode.org/license.txt

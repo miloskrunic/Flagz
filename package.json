@@ -1,0 +1,14 @@
+{
+  "name": "flagz",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "One flag at a time. A focused, forgiving world flags game.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/serve.mjs --production",
+    "test": "node --test"
+  }
+}
